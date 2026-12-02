@@ -309,11 +309,17 @@ class HilinkSdk:
         if self._lib is None:
             return
         try:
-            self._lib.RegHomeAssistantPyCB(None, None, None, None, None)
+            self._lib.RegHomeAssistantPyCB(
+                ctypes.cast(None, CALLBACK_ACTION),
+                ctypes.cast(None, CALLBACK_TYPE_CHECK),
+                ctypes.cast(None, CALLBACK_DEV_STATUS),
+                ctypes.cast(None, CALLBACK_BRIDGE_STATUS),
+                ctypes.cast(None, CALLBACK_CHAR_STATE),
+            )
             if hasattr(self._lib, "RegPINQueryCallback"):
-                self._lib.RegPINQueryCallback(None)
+                self._lib.RegPINQueryCallback(ctypes.cast(None, CALLBACK_PIN))
             if hasattr(self._lib, "RegGetRoomInfoCallback"):
-                self._lib.RegGetRoomInfoCallback(None)
+                self._lib.RegGetRoomInfoCallback(ctypes.cast(None, CALLBACK_ROOM_INFO))
         except Exception:  # pragma: no cover - defensive against SDK versions
             _LOGGER.exception("Failed to clear HiLink callbacks")
         finally:

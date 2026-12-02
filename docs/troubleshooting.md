@@ -76,7 +76,7 @@ Home Assistant before adding the integration again.
 Stop HA and remove:
 
 ```text
-config/.storage/ha_linkbridge/<entry_id>.known
+config/.storage/ha_linkbridge.<entry_id>.known
 config/.storage/ha_linkbridge/device_ac
 config/.storage/ha_linkbridge/*.cfg
 ```

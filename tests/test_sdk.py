@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import ctypes
 from pathlib import Path
 
 import pytest
-from custom_components.ha_linkbridge.sdk import HilinkSdk, SdkUnavailable
+from custom_components.ha_linkbridge.sdk import HilinkSdk, SdkUnavailable, _write_c_string
 
 
 def test_non_linux_is_rejected() -> None:
@@ -49,3 +50,17 @@ def test_bundled_assets_exist() -> None:
     assert (root / "aarch64" / "libhilink_bridge.so").is_file()
     assert (root / "config" / "hilink.cfg").is_file()
     assert (root / "config" / "hilink_bak.cfg").is_file()
+
+
+def test_write_c_string_never_splits_utf8() -> None:
+    buffer = ctypes.create_string_buffer(5)
+    _write_c_string(ctypes.addressof(buffer), "你好世界", 5)
+    raw = bytes(buffer)
+    assert raw.endswith(b"\0")
+    assert raw.rstrip(b"\0").decode("utf-8") == "你"
+    assert len(raw.rstrip(b"\0")) <= 4
+
+
+def test_write_c_string_handles_null_pointer() -> None:
+    _write_c_string(None, "ignored", 10)
+

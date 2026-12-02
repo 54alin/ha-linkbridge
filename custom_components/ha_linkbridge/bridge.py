@@ -27,6 +27,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 
 from .const import (
+    CONF_AUTO_DISCOVERY,
     CONF_ENTITIES,
     DEFAULT_RESCAN_SECONDS,
     DOMAIN,
@@ -373,6 +374,7 @@ class LinkBridge:
 
             configured = self._configured_entities()
             selected = filter_candidates(candidates, configured)
+            eligible_count = sum(1 for candidate in candidates if is_eligible(candidate))
             selected_sns: set[str] = set()
             added = 0
 
@@ -429,13 +431,13 @@ class LinkBridge:
             _LOGGER.debug(
                 "Rescan (%s): eligible=%s bridged=%s added=%s removed=%s",
                 reason,
-                len(selected),
+                eligible_count,
                 len(selected_sns),
                 added,
                 removed,
             )
             return {
-                "eligible": len(selected),
+                "eligible": eligible_count,
                 "bridged": len(selected_sns),
                 "removed": removed,
             }
@@ -443,6 +445,8 @@ class LinkBridge:
     def _configured_entities(self) -> list[str] | None:
         """Return the explicit entity selection, or None in automatic mode."""
         options = self.entry.options
+        if options.get(CONF_AUTO_DISCOVERY):
+            return None
         if CONF_ENTITIES not in options:
             return None
         configured = options.get(CONF_ENTITIES) or []
