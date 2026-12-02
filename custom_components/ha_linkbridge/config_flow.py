@@ -10,14 +10,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .const import (
-    CONF_AUTO_DISCOVERY,
-    CONF_ENTITIES,
-    DOMAIN,
-    NAME,
-    SOURCE_INTEGRATION,
-    SUPPORTED_DOMAINS,
-)
+from .const import CONF_AUTO_DISCOVERY, CONF_ENTITIES, DOMAIN, NAME
 from .sdk import HilinkSdk
 
 _LOGGER = logging.getLogger(__name__)
@@ -81,7 +74,10 @@ class LinkBridgeOptionsFlow(OptionsFlow):
 
         errors: dict[str, str] = {}
         if user_input is not None:
-            selected = list(user_input.get(CONF_ENTITIES) or [])
+            raw_selected = user_input.get(CONF_ENTITIES) or []
+            if isinstance(raw_selected, str):
+                raw_selected = [raw_selected]
+            selected = [str(item) for item in raw_selected]
             auto_discovery = bool(user_input.get(CONF_AUTO_DISCOVERY, auto_discovery))
             invalid = set(selected) - eligible_ids
             if invalid and not auto_discovery:
@@ -94,14 +90,26 @@ class LinkBridgeOptionsFlow(OptionsFlow):
                     options[CONF_ENTITIES] = selected
                 return self.async_create_entry(title="", data=options)
 
+        # A SelectSelector with multiple=True renders a checkbox-style
+        # multi-select list in the Home Assistant UI. EntitySelector is a
+        # single-entity picker by default and is easy to mistake for one.
+        choices = [
+            {
+                "value": candidate.entity_id,
+                "label": f"{candidate.name} ({candidate.entity_id})",
+            }
+            for candidate in sorted(
+                eligible, key=lambda item: (item.name.lower(), item.entity_id)
+            )
+        ]
         schema = vol.Schema(
             {
                 vol.Optional(CONF_AUTO_DISCOVERY, default=auto_discovery): bool,
-                vol.Optional(CONF_ENTITIES, default=default): selector.EntitySelector(
-                    selector.EntitySelectorConfig(
-                        domain=list(SUPPORTED_DOMAINS),
-                        integration=SOURCE_INTEGRATION,
+                vol.Optional(CONF_ENTITIES, default=default): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=choices,
                         multiple=True,
+                        mode=selector.SelectSelectorMode.LIST,
                     )
                 ),
             }
@@ -110,7 +118,8 @@ class LinkBridgeOptionsFlow(OptionsFlow):
             step_id="entities",
             data_schema=schema,
             errors=errors,
-            description_placeholders={"count": str(len(eligible))},        )
+            description_placeholders={"count": str(len(eligible))},
+        )
 
     async def async_step_pairing(self, user_input: dict[str, Any] | None = None) -> Any:
         """Generate and display a new pairing PIN."""

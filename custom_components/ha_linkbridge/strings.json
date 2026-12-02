@@ -25,10 +25,10 @@
       },
       "entities": {
         "title": "Entities to bridge",
-        "description": "Select the Xiaomi Home entities to expose to Huawei. {count} entities are currently eligible.\n\nWhen **automatic discovery** is enabled, every eligible entity is bridged and new entities are included automatically. Disable it to use the explicit selection below.\n\nOnly switch, fan and climate entities from xiaomi_home are bridged. An explicit empty selection bridges nothing.",
+        "description": "Select one or more Xiaomi Home entities to expose to Huawei. {count} entities are currently eligible.\n\nWhen **automatic discovery** is enabled, every eligible entity is bridged and new entities are included automatically. Disable it to use the multi-select list below.\n\nOnly switch, fan and climate entities from xiaomi_home are bridged. An explicit empty selection bridges nothing.",
         "data": {
           "auto_discovery": "Automatically include new eligible entities",
-          "entities": "Entities (used when automatic discovery is off)"
+          "entities": "Entities (multi-select, used when automatic discovery is off)"
         }
       },
       "pairing": {
