@@ -1,0 +1,18 @@
+HA LinkBridge
+Copyright 2026 HA LinkBridge contributors
+
+This product includes the HiLink bridge SDK binary (libhilink_bridge.so) and
+its runtime configuration files, redistributed unmodified from the
+ha_hwhomebridge project:
+
+    https://github.com/Wangxiaokang666-666/ha_hwhomebridge
+
+The upstream project is licensed under the Apache License, Version 2.0.
+The binaries are used as an opaque SDK; no source code from the upstream
+project is copied into HA LinkBridge. See THIRD_PARTY_NOTICES.md and
+custom_components/ha_linkbridge/sdk/README.md for hashes and details.
+
+Huawei, HiLink, HarmonyOS, Huawei Smart Life and related marks are trademarks
+of Huawei Technologies Co., Ltd. Xiaomi, Mi Home and Mijia are trademarks of
+Xiaomi Corporation. This project is unofficial and is not affiliated with,
+endorsed by, or supported by Huawei or Xiaomi.

@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA LinkBridge",
+        "description": "Bridge Xiaomi Home switches, fans and air conditioners to Huawei HiLink.\n\nSwitch entities use the SDK built-in PID 002 profile. Fan and climate entities use PID 008 and are exposed as on/off only.\n\nThis integration requires Linux amd64/aarch64, Home Assistant and the Xiaomi Home integration."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only one HA LinkBridge instance is allowed.",
+      "unsupported_os": "HA LinkBridge requires Linux. The bundled HiLink SDK is a Linux shared library.",
+      "unsupported_arch": "Unsupported CPU architecture. Only amd64 and aarch64 are supported.",
+      "sdk_missing": "The bundled HiLink SDK library is missing. Reinstall the integration."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HA LinkBridge options",
+        "menu_options": {
+          "entities": "Manage bridged entities",
+          "pairing": "Show pairing PIN",
+          "rescan": "Rescan devices"
+        }
+      },
+      "entities": {
+        "title": "Entities to bridge",
+        "description": "Select the Xiaomi Home entities to expose to Huawei. {count} entities are currently eligible.\n\nWhen **automatic discovery** is enabled, every eligible entity is bridged and new entities are included automatically. Disable it to use the explicit selection below.\n\nOnly switch, fan and climate entities from xiaomi_home are bridged. An explicit empty selection bridges nothing.",
+        "data": {
+          "auto_discovery": "Automatically include new eligible entities",
+          "entities": "Entities (used when automatic discovery is off)"
+        }
+      },
+      "pairing": {
+        "title": "Huawei pairing PIN",
+        "description": "Open Huawei Smart Life, choose Add device > HA gateway, and enter this PIN:\n\n## {pin}\n\nThe PIN is valid for about {minutes} minutes. Gateway SN: `{gateway_sn}`.\n\nUse the button below when you are done."
+      },
+      "rescan": {
+        "title": "Rescan complete",
+        "description": "Eligible entities: {eligible}\n\nBridged entities: {bridged}\n\nRemoved devices: {removed}"
+      }
+    },
+    "abort": {
+      "not_loaded": "HA LinkBridge is not loaded yet. Try again in a moment.",
+      "pairing_complete": "Pairing PIN created. Enter it in Huawei Smart Life.",
+      "rescan_complete": "Device list refreshed."
+    },
+    "error": {
+      "not_xiaomi_home": "One or more selected entities are not eligible Xiaomi Home switch, fan or climate entities."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pairing_pin": {
+        "name": "Pairing PIN"
+      },
+      "gateway_sn": {
+        "name": "Gateway serial number"
+      },
+      "bridged_devices": {
+        "name": "Bridged devices"
+      }
+    },
+    "binary_sensor": {
+      "gateway_online": {
+        "name": "Gateway online"
+      }
+    },
+    "button": {
+      "new_pairing_pin": {
+        "name": "New pairing PIN"
+      },
+      "rescan": {
+        "name": "Rescan devices"
+      }
+    }
+  }
+}
