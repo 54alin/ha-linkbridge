@@ -23,7 +23,7 @@
 ## 特性
 
 - **精确来源识别**：同时检查实体 `platform` 与 config entry 的 domain，只接入
-  `xiaomi_home` 的实体，不会误接 `xiaomi_miot` 或其他开关。
+  `xiaomi_home` 的实体，不会误接其他来源的开关。
 - **三类设备，固定 PID**：开关固定 PID 002，风扇/空调固定 PID 008；不依赖外部 JSON 配置。
 - **实体白名单**：安装后默认接入全部符合条件的实体，可在“配置”中像 HomeKit Bridge
   一样勾选/取消勾选；取消勾选会同时删除华为侧虚拟设备。
@@ -331,3 +331,11 @@ Home Assistant 的 `hass.states` 不是线程安全的，因此回调只读取
 ## 许可证
 
 [Apache License 2.0](LICENSE)
+
+## 致谢
+
+特别感谢 [@Wangxiaokang666-666](https://github.com/Wangxiaokang666-666) 开发并开源了
+[ha_hwhomebridge](https://github.com/Wangxiaokang666-666/ha_hwhomebridge)。
+
+本项目在 HiLink 网关接入思路、设备状态同步实践以及内置 HiLink SDK 资产方面，
+均受益于该项目的探索与分享。
