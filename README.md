@@ -28,8 +28,8 @@
 - **实体白名单**：安装后默认接入全部符合条件的实体，可在“配置”中像 HomeKit Bridge
   一样勾选/取消勾选；取消勾选会同时删除华为侧虚拟设备。
 - **双向状态同步**：HA 状态变化实时上报华为；华为 App/小艺下发命令后调用 HA 的
-  `switch.turn_on/off`、`fan.turn_on/off`、`climate.turn_on/off`（空调自动回退到
-  `set_hvac_mode`）。
+  `switch.turn_on/off`、`fan.turn_on/off`；空调使用 `climate.set_hvac_mode`
+  选择明确的非 `off` 模式，避免默认 `turn_on` 无法覆盖 `auto`/`dry`/`fan_only` 模式。
 - **稳定 SN**：基于实体注册表 `unique_id` 的 SHA-256 生成 16 位 SN，实体改名后
   华为侧绑定不会丢失。
 - **网关生命周期**：卸载集成只把设备置为离线；删除集成才会注销华为侧设备并退出 SDK。
@@ -175,9 +175,10 @@ PIN 默认有效 10 分钟，每次启动或刷新都会重新生成。
 ### 空调（PID 008）
 
 - 状态映射：`off → 0`，`heat/cool/heat_cool/auto/dry/fan_only → 1`
-- 打开时优先使用空调当前模式；若当前为 `off`，使用桥接记录的上一次运行模式
-- 若实体不支持 `climate.turn_on`，自动回退到 `climate.set_hvac_mode`
-- 关闭时优先 `climate.turn_off`，回退到 `set_hvac_mode: off`
+- 打开时从 `hvac_modes` 中选择明确的非 `off` 模式，并调用 `climate.set_hvac_mode`
+  - 优先当前模式，其次上一次运行模式，最后按 `heat_cool → auto → cool → heat → dry → fan_only` 选择
+  - 不依赖 `climate.turn_on`，因为它不会处理 `auto`、`dry`、`fan_only` 等模式
+- 关闭时直接 `set_hvac_mode: off`，失败再回退 `climate.turn_off`
 - 不暴露目标温度、当前温度、风速、摆风
 
 ### 命名与房间

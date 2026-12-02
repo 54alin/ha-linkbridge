@@ -39,7 +39,9 @@ HA switch/fan/climate services  ◄─────────────┘
    to 1.
 6. **Control** — `OnPyActionCB` parses `{"on": 1}` (or nested/string variants)
    and schedules an HA service call. Switch/fan use `turn_on`/`turn_off`;
-   climate uses `climate.turn_on/off` with `set_hvac_mode` fallback.
+   climate picks an explicit non-off mode from `hvac_modes` and calls
+   `climate.set_hvac_mode`, falling back to `turn_on`/`turn_off` only when
+   `set_hvac_mode` is rejected.
 7. **Reload** — unload reports every device offline, clears callbacks and keeps
    the SDK process alive. Setup re-registers callbacks and reconciles devices.
 8. **Removal** — every known SN gets `DELETE`, the native queue drains, then

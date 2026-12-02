@@ -724,34 +724,31 @@ class LinkBridge:
             await self._async_report_actual_state(device)
 
     async def _async_set_climate(self, device: BridgeDevice, power: int) -> None:
-        state = self.hass.states.get(device.entity_id)
-        if not power:
-            try:
-                await self.hass.services.async_call(
-                    "climate",
-                    "turn_off",
-                    {"entity_id": device.entity_id},
-                    blocking=True,
-                )
-                return
-            except HomeAssistantError:
-                await self.hass.services.async_call(
-                    "climate",
-                    "set_hvac_mode",
-                    {"entity_id": device.entity_id, "hvac_mode": "off"},
-                    blocking=True,
-                )
-                return
+        """Switch a climate entity on/off with an explicit HVAC mode.
 
-        hvac_modes = None
-        if state is not None:
-            hvac_modes = state.attributes.get("hvac_modes")
+        Home Assistant's default ``climate.turn_on`` only tries heat_cool,
+        heat and cool, or the sole non-off mode when exactly two modes are
+        present. A Xiaomi air conditioner that exposes modes such as
+        ``["off", "auto"]`` or only dry/fan_only therefore does not turn on.
+        Always pick an explicit non-off mode from ``hvac_modes`` and use
+        ``climate.set_hvac_mode``; ``turn_on`` is only a last resort when the
+        entity does not expose modes at all.
+        """
+        state = self.hass.states.get(device.entity_id)
+        hvac_modes = state.attributes.get("hvac_modes") if state is not None else None
+
+        if not power:
+            _LOGGER.info("Set %s to HVAC mode off (HiLink power=0)", device.entity_id)
+            await self._async_call_climate_mode(device, "off")
+            return
+
         mode = choose_hvac_mode(
             state.state if state else None,
             hvac_modes,
             device.get_last_active_mode(),
         )
-        try:
+        if mode is None:
+            # No hvac_modes attribute: fall back to the climate.turn_on service.
             await self.hass.services.async_call(
                 "climate",
                 "turn_on",
@@ -759,15 +756,36 @@ class LinkBridge:
                 blocking=True,
             )
             return
+
+        await self._async_call_climate_mode(device, mode)
+        device.remember_mode(mode)
+        _LOGGER.info("Set %s to HVAC mode %s (HiLink power=1)", device.entity_id, mode)
+
+    async def _async_call_climate_mode(self, device: BridgeDevice, mode: str) -> None:
+        """Set an explicit HVAC mode, with a turn_on/turn_off fallback."""
+        _LOGGER.debug("Calling climate.set_hvac_mode(%s) for %s", mode, device.entity_id)
+        try:
+            await self.hass.services.async_call(
+                "climate",
+                "set_hvac_mode",
+                {"entity_id": device.entity_id, "hvac_mode": mode},
+                blocking=True,
+            )
         except HomeAssistantError:
-            if mode is None:
-                raise
-        await self.hass.services.async_call(
-            "climate",
-            "set_hvac_mode",
-            {"entity_id": device.entity_id, "hvac_mode": mode},
-            blocking=True,
-        )
+            if mode == "off":
+                await self.hass.services.async_call(
+                    "climate",
+                    "turn_off",
+                    {"entity_id": device.entity_id},
+                    blocking=True,
+                )
+            else:
+                await self.hass.services.async_call(
+                    "climate",
+                    "turn_on",
+                    {"entity_id": device.entity_id},
+                    blocking=True,
+                )
 
     async def _async_report_actual_state(self, device: BridgeDevice) -> None:
         if self._removing:
